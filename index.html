@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarot Reading ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#06050f;
+  --p1:#7c3aed;--p2:#a855f7;--p3:#c084fc;
+  --c1:#0891b2;--c2:#06b6d4;--c3:#67e8f9;
+  --pk1:#db2777;--pk2:#ec4899;--pk3:#f9a8d4;
+  --gold:#fbbf24;--gold2:#fde68a;
+  --text:#f0e8ff;--muted:#9b8ec4;--subtle:#4b4278;
+  --glass:rgba(255,255,255,0.04);
+  --glass-border:rgba(255,255,255,0.09);
+  --glass-hover:rgba(255,255,255,0.08);
+  --r:16px;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Kanit',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── Aurora BG ── */
+.aurora{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%,#3b0764bb 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%,#0c4a6ebb 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 50% 50%,#1e1b4b44 0%,transparent 70%),
+    #06050f;
+  animation:aurora 12s ease-in-out infinite alternate;
+}
+@keyframes aurora{
+  0%{background-position:0% 0%,100% 100%,50% 50%}
+  100%{background-position:30% 30%,70% 70%,60% 40%}
+}
+
+/* ── Noise texture overlay ── */
+.aurora::after{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity:.4;pointer-events:none;
+}
+
+/* ── Stars ── */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d) infinite var(--delay) ease-in-out}
+@keyframes twinkle{0%,100%{opacity:.05;transform:scale(1)}50%{opacity:.7;transform:scale(1.3)}}
+
+/* ── Layout ── */
+.wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 20px 60px}
+
+/* ── Header ── */
+.hero{text-align:center;padding:48px 0 36px}
+.hero-badge{
+  display:inline-block;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.7rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--p3);
+  border:1px solid rgba(192,132,252,.3);
+  padding:5px 16px;border-radius:100px;
+  margin-bottom:20px;
+  background:rgba(124,58,237,.1);
+}
+.hero h1{
+  font-size:clamp(2rem,6vw,3rem);
+  font-weight:700;
+  letter-spacing:-1px;
+  line-height:1.1;
+  background:linear-gradient(135deg,#f0e8ff 0%,#c084fc 40%,#67e8f9 80%,#f9a8d4 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:10px;
+}
+.hero p{color:var(--muted);font-size:.9rem;letter-spacing:.5px}
+
+/* ── Step dots ── */
+.step-dots{display:flex;justify-content:center;gap:8px;margin-bottom:32px}
+.dot{
+  width:8px;height:8px;border-radius:100px;
+  background:var(--subtle);transition:.4s;
+}
+.dot.active{width:24px;background:linear-gradient(90deg,var(--p2),var(--c2))}
+.dot.done{background:var(--p1)}
+
+/* ── Glass card ── */
+.glass{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  padding:28px;
+  margin-bottom:16px;
+  position:relative;
+  overflow:hidden;
+}
+.glass::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(192,132,252,.4),rgba(103,232,249,.3),transparent);
+}
+
+/* ── Section title ── */
+.section-label{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.65rem;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--p3);margin-bottom:14px;
+}
+
+/* ── Input ── */
+.input-wrap{position:relative}
+.input-wrap label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:8px}
+.dmy-row{display:flex;gap:8px}
+.dmy-row select{
+  flex:1;
+  background:rgba(0,0,0,.3);
+  border:1px solid var(--glass-border);
+  border-radius:12px;
+  color:var(--text);
+  padding:13px 10px;
+  font-size:.9rem;
+  font-family:'Kanit',sans-serif;
+  outline:none;
+  cursor:pointer;
+  transition:.3s;
+  appearance:none;
+  -webkit-appearance:none;
+  text-align:center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239b8ec4' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  padding-right:28px;
+}
+.dmy-row select:focus{
+  border-color:rgba(168,85,247,.5);
+  box-shadow:0 0 0 3px rgba(168,85,247,.15);
+}
+.dmy-row select option{background:#1a1030;color:var(--text)}
+.dmy-label{font-size:.65rem;color:var(--subtle);text-align:center;margin-top:5px;
+  font-family:'Space Grotesk',sans-serif;letter-spacing:.5px}
+
+/* ── Info chips ── */
+.info-chips{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.chip{
+  flex:1;min-width:90px;
+  background:rgba(0,0,0,.3);
+  border:1px solid var(--glass-border);
+  border-radius:14px;padding:14px 10px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.chip::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(168,85,247,.08),rgba(6,182,212,.05));
+  opacity:0;transition:.3s;
+}
+.chip:hover::after{opacity:1}
+.chip .v{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.2rem;font-weight:600;
+  color:var(--gold2);display:block;margin-bottom:3px;
+}
+.chip .l{font-size:.7rem;color:var(--muted)}
+
+/* ── Buttons ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 28px;border-radius:100px;border:none;cursor:pointer;
+  font-family:'Kanit',sans-serif;font-size:.95rem;font-weight:500;
+  letter-spacing:.3px;transition:.25s;position:relative;overflow:hidden;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#7c3aed,#a855f7,#6366f1);
+  color:#fff;
+  box-shadow:0 4px 24px rgba(139,92,246,.35);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(139,92,246,.5)}
+.btn-primary:active{transform:translateY(0)}
+.btn-glow{
+  background:linear-gradient(135deg,var(--gold),#f59e0b);
+  color:#1a0a00;font-weight:600;
+  box-shadow:0 4px 24px rgba(251,191,36,.3);
+}
+.btn-glow:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(251,191,36,.45)}
+.btn-ghost{
+  background:transparent;
+  border:1px solid var(--glass-border);
+  color:var(--muted);
+}
+.btn-ghost:hover{background:var(--glass-hover);color:var(--text)}
+.btn-full{width:100%}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+
+/* ── Category grid ── */
+.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:480px){.cat-grid{grid-template-columns:repeat(3,1fr)}}
+.cat-item{
+  background:rgba(0,0,0,.25);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  padding:16px 8px;text-align:center;
+  cursor:pointer;transition:.25s;
+  position:relative;overflow:hidden;
+}
+.cat-item::before{
+  content:'';position:absolute;inset:0;border-radius:16px;
+  background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(6,182,212,.15));
+  opacity:0;transition:.25s;
+}
+.cat-item:hover::before,.cat-item.sel::before{opacity:1}
+.cat-item.sel{border-color:rgba(168,85,247,.5);box-shadow:0 0 20px rgba(168,85,247,.2)}
+.cat-item .icon{font-size:1.6rem;display:block;margin-bottom:6px}
+.cat-item .name{font-size:.72rem;color:var(--muted);transition:.2s}
+.cat-item.sel .name,.cat-item:hover .name{color:var(--text)}
+
+/* ── Card draw area ── */
+.draw-title{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:24px}
+.draw-title span{
+  font-family:'Space Grotesk',sans-serif;
+  color:var(--p3);font-weight:500;
+}
+.cards-row{display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+
+.card-col{display:flex;flex-direction:column;align-items:center;gap:10px;width:130px}
+@media(max-width:440px){.card-col{width:95px}.cards-row{gap:8px}}
+.pos-tag{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);
+  background:rgba(0,0,0,.3);
+  border:1px solid var(--glass-border);
+  padding:4px 12px;border-radius:100px;
+}
+
+/* ── Tarot card ── */
+.t-card{
+  width:130px;height:210px;
+  perspective:800px;cursor:pointer;
+  transition:transform .2s;
+}
+.t-card:hover:not(.flipped){transform:translateY(-4px)}
+@media(max-width:440px){.t-card{width:95px;height:155px}}
+
+.t-inner{
+  width:100%;height:100%;
+  position:relative;transform-style:preserve-3d;
+  transition:transform .75s cubic-bezier(.4,0,.2,1);
+}
+.t-card.flipped .t-inner{transform:rotateY(180deg)}
+
+.t-face{
+  position:absolute;width:100%;height:100%;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid var(--glass-border);
+}
+
+/* Back face */
+.t-back{
+  background:linear-gradient(145deg,#1a0b2e,#0d1f3c,#1a0b2e);
+  position:relative;overflow:hidden;
+}
+.t-back::before{
+  content:'';position:absolute;inset:4px;
+  border-radius:12px;
+  border:1px solid rgba(192,132,252,.2);
+}
+.t-back::after{
+  content:'✦';font-size:2.5rem;
+  color:rgba(192,132,252,.25);
+  animation:pulse 2.5s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.95)}50%{opacity:.7;transform:scale(1.05)}}
+.t-back .lines{
+  position:absolute;inset:0;border-radius:16px;overflow:hidden;
+  background:repeating-linear-gradient(
+    60deg,transparent,transparent 12px,rgba(192,132,252,.03) 12px,rgba(192,132,252,.03) 13px
+  );
+}
+
+/* Front face */
+.t-front{
+  background:linear-gradient(160deg,rgba(26,11,46,.9),rgba(10,5,20,.95));
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transform:rotateY(180deg);
+  border-color:rgba(251,191,36,.3);
+  box-shadow:0 0 30px rgba(251,191,36,.1),inset 0 0 30px rgba(0,0,0,.3);
+  padding:12px 8px;gap:6px;
+}
+.t-front.rev .t-emoji{transform:rotate(180deg)}
+.t-emoji{font-size:2.4rem;display:block;transition:transform .3s}
+@media(max-width:440px){.t-emoji{font-size:1.8rem}}
+.t-name{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.55rem;letter-spacing:.5px;
+  color:rgba(251,191,36,.7);text-align:center;text-transform:uppercase;
+}
+.t-nameth{font-size:.8rem;color:var(--text);text-align:center;font-weight:400}
+@media(max-width:440px){.t-nameth{font-size:.65rem}}
+.t-orient{
+  font-size:.6rem;padding:3px 10px;border-radius:100px;
+  font-family:'Space Grotesk',sans-serif;
+}
+.up{background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.2)}
+.rv{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}
+
+/* Gradient border ring on flip */
+.t-card.flipped .t-front{
+  box-shadow:0 0 0 1px rgba(251,191,36,.35),0 8px 32px rgba(251,191,36,.15);
+}
+
+/* ── Reading ── */
+.reading-card{
+  border-radius:18px;
+  margin-bottom:14px;
+  overflow:hidden;
+  border:1px solid var(--glass-border);
+  background:rgba(0,0,0,.2);
+}
+.reading-header{
+  padding:16px 20px 14px;
+  border-bottom:1px solid var(--glass-border);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:rgba(255,255,255,.02);
+}
+.r-pos{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);
+  background:rgba(0,0,0,.3);
+  border:1px solid var(--glass-border);
+  padding:3px 10px;border-radius:100px;
+}
+.r-emoji{font-size:1.3rem}
+.r-name{font-size:.95rem;font-weight:500;color:var(--gold2)}
+.r-orient-tag{margin-left:auto;font-size:.6rem;padding:3px 10px;border-radius:100px;
+  font-family:'Space Grotesk',sans-serif}
+.reading-body{padding:16px 20px}
+.r-pos-full{font-size:.75rem;color:var(--subtle);margin-bottom:10px;font-style:italic}
+.r-text{color:rgba(240,232,255,.85);line-height:1.75;font-size:.9rem;font-weight:300}
+.zod-block{
+  margin-top:14px;
+  padding:14px 16px;
+  border-radius:12px;
+  background:rgba(6,182,212,.06);
+  border:1px solid rgba(6,182,212,.15);
+}
+.zod-block p{font-size:.82rem;color:rgba(103,232,249,.85);line-height:1.65}
+.zod-block strong{color:var(--c3)}
+
+/* ── Summary header ── */
+.reading-intro{
+  text-align:center;margin-bottom:24px;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--glass-border);
+}
+.reading-intro .cat-badge{
+  display:inline-block;
+  background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.15));
+  border:1px solid rgba(168,85,247,.3);
+  border-radius:100px;padding:6px 18px;
+  font-size:.9rem;font-weight:500;color:var(--p3);
+  margin-bottom:10px;
+}
+.reading-intro .user-info{font-size:.8rem;color:var(--muted)}
+
+/* ── Continue box ── */
+.continue-box{text-align:center;padding:8px 0}
+.continue-box p{color:var(--muted);font-size:.9rem;margin-bottom:20px}
+.continue-box h3{font-size:1.1rem;font-weight:500;margin-bottom:8px;color:var(--text)}
+
+/* ── Divider ── */
+.div-line{
+  display:flex;align-items:center;gap:12px;margin:20px 0;
+}
+.div-line span{flex:1;height:1px;background:var(--glass-border)}
+.div-line i{color:var(--subtle);font-style:normal;font-size:.75rem;letter-spacing:4px}
+
+/* ── Animate in ── */
+.step{display:none}
+.step.active{display:block;animation:fadeUp .45s ease both}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ── Scroll ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--subtle);border-radius:4px}
+</style>
+</head>
+<body>
+
+<div class="aurora"></div>
+<canvas id="stars"></canvas>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">✦ Mystic Tarot ✦</div>
+    <h1>ไพ่ทาโร่<br>ดูดวง</h1>
+    <p>เปิดเผยความลึกลับของชะตากรรม</p>
+  </div>
+
+  <!-- STEP DOTS -->
+  <div class="step-dots" id="stepDots">
+    <div class="dot active" id="d0"></div>
+    <div class="dot" id="d1"></div>
+    <div class="dot" id="d2"></div>
+    <div class="dot" id="d3"></div>
+  </div>
+
+  <!-- ── STEP 1 ── -->
+  <div class="step active" id="step1">
+    <div class="glass">
+      <div class="section-label">ขั้นตอนที่ 1 — ข้อมูลของคุณ</div>
+      <div class="input-wrap">
+        <label>วันเดือนปีเกิด</label>
+        <div class="dmy-row">
+          <div style="flex:1">
+            <select id="bDay" onchange="updateBirth()"><option value="">วัน</option></select>
+            <div class="dmy-label">วัน</div>
+          </div>
+          <div style="flex:2">
+            <select id="bMonth" onchange="updateBirth()"><option value="">เดือน</option></select>
+            <div class="dmy-label">เดือน</div>
+          </div>
+          <div style="flex:2">
+            <select id="bYear" onchange="updateBirth()"><option value="">ปี (พ.ศ.)</option></select>
+            <div class="dmy-label">ปี พ.ศ.</div>
+          </div>
+        </div>
+      </div>
+      <div class="info-chips" id="infoChips" style="display:none">
+        <div class="chip"><span class="v" id="ageVal">—</span><span class="l">อายุ</span></div>
+        <div class="chip"><span class="v" id="nakVal">—</span><span class="l">ปีนักษัตร</span></div>
+        <div class="chip"><span class="v" id="nakEmoji">—</span><span class="l">สัตว์มงคล</span></div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="goStep2()">ถัดไป →</button>
+  </div>
+
+  <!-- ── STEP 2 ── -->
+  <div class="step" id="step2">
+    <div class="glass">
+      <div class="section-label">ขั้นตอนที่ 2 — เลือกหัวข้อ</div>
+      <div class="cat-grid">
+        <div class="cat-item" onclick="selectCat('health',this)">
+          <span class="icon">💚</span><span class="name">สุขภาพ</span>
+        </div>
+        <div class="cat-item" onclick="selectCat('work',this)">
+          <span class="icon">💼</span><span class="name">การงาน</span>
+        </div>
+        <div class="cat-item" onclick="selectCat('love',this)">
+          <span class="icon">💕</span><span class="name">ความรัก</span>
+        </div>
+        <div class="cat-item" onclick="selectCat('finance',this)">
+          <span class="icon">💰</span><span class="name">การเงิน</span>
+        </div>
+        <div class="cat-item" onclick="selectCat('mind',this)">
+          <span class="icon">🔮</span><span class="name">เรื่องในใจ</span>
+        </div>
+      </div>
+    </div>
+    <div id="catNextBtn" style="display:none">
+      <button class="btn btn-primary btn-full" onclick="goStep3()">จั่วไพ่ ✦</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 3 ── -->
+  <div class="step" id="step3">
+    <div class="glass">
+      <div class="draw-title">
+        แตะไพ่แต่ละใบเพื่อเปิด —
+        <span id="flipCount">0</span><span>/3</span>
+      </div>
+      <div class="cards-row">
+        <div class="card-col">
+          <div class="pos-tag">อดีต</div>
+          <div class="t-card" id="tc0" onclick="flipCard(0)">
+            <div class="t-inner">
+              <div class="t-face t-back"><div class="lines"></div></div>
+              <div class="t-face t-front" id="tf0"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-col">
+          <div class="pos-tag">ปัจจุบัน</div>
+          <div class="t-card" id="tc1" onclick="flipCard(1)">
+            <div class="t-inner">
+              <div class="t-face t-back"><div class="lines"></div></div>
+              <div class="t-face t-front" id="tf1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-col">
+          <div class="pos-tag">อนาคต</div>
+          <div class="t-card" id="tc2" onclick="flipCard(2)">
+            <div class="t-inner">
+              <div class="t-face t-back"><div class="lines"></div></div>
+              <div class="t-face t-front" id="tf2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="readBtn" style="display:none">
+      <button class="btn btn-glow btn-full" onclick="goStep4()">✦ อ่านคำทำนาย</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 4 ── -->
+  <div class="step" id="step4">
+    <div class="glass">
+      <div id="readingOut"></div>
+      <div class="div-line"><span></span><i>✦ ✦ ✦</i><span></span></div>
+      <div class="continue-box">
+        <h3>จะถามต่อไหม?</h3>
+        <p>เลือกหัวข้อใหม่หรือเริ่มต้นใหม่ทั้งหมด</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="continueReading()">✦ ถามเรื่องอื่น</button>
+          <button class="btn btn-ghost" onclick="restartAll()">เริ่มใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── Stars canvas ──────────────────────────────────────
+(function(){
+  const cv=document.getElementById('stars');
+  cv.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none';
+  const ctx=cv.getContext('2d');
+  let W,H,stars=[];
+  function resize(){
+    W=cv.width=window.innerWidth;
+    H=cv.height=window.innerHeight;
+    stars=Array.from({length:80},()=>({
+      x:Math.random()*W,y:Math.random()*H,
+      r:Math.random()*1.2+.3,
+      a:Math.random(),da:(Math.random()-.5)*.008,
+      speed:Math.random()*.15+.05
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.a=Math.max(.02,Math.min(.8,s.a+s.da));
+      if(s.a<=.02||s.a>=.8) s.da*=-1;
+      s.y-=s.speed; if(s.y<-2) s.y=H+2;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${s.a})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();draw();
+  window.addEventListener('resize',resize);
+})();
+
+// ── Naksat ───────────────────────────────────────────
+const NAKSAT=[
+  {name:"ชวด",animal:"หนู",emoji:"🐀",
+   mod:{health:"คนปีชวดควรดูแลระบบทางเดินหายใจและระวังความเครียดสะสม",work:"สติปัญญาและความยืดหยุ่นของคุณคือจุดแข็ง ใช้ให้เต็มที่",love:"คุณเป็นคู่ที่เข้าอกเข้าใจ แต่ระวังการเก็บความรู้สึกไว้คนเดียว",finance:"สัญชาตญาณทางการเงินดีมาก เพียงแต่ต้องระวังการใช้จ่ายเพื่อสังคม",mind:"ความคิดเฉียบแหลมช่วยให้คลี่คลายปัญหาได้ เชื่อตัวเองมากขึ้น"}},
+  {name:"ฉลู",animal:"วัว",emoji:"🐂",
+   mod:{health:"ความอดทนของคนปีฉลูช่วยฟื้นตัวได้ดี แต่ระวังโรคกระดูกและข้อ",work:"ความขยันและสม่ำเสมอของคุณจะให้ผลในระยะยาว อย่าท้อแท้",love:"คุณรักมั่นคงและจริงใจ คู่ครองต้องการการแสดงออกทางความรู้สึกมากขึ้น",finance:"การเก็บออมสม่ำเสมอเป็นจุดแข็ง การลงทุนระยะยาวเหมาะกับคุณ",mind:"ความอดทนคือพลังของคุณ ไม่ต้องรีบ ทุกอย่างจะค่อยๆ ชัดเจนขึ้น"}},
+  {name:"ขาล",animal:"เสือ",emoji:"🐯",
+   mod:{health:"พลังงานสูงของคนปีขาลต้องหาทางระบาย ออกกำลังกายสม่ำเสมอดีมาก",work:"ความกล้าหาญและความเป็นผู้นำของคุณจะส่องแสงในช่วงนี้",love:"ความหลงใหลในรักของคุณดึงดูด แต่ระวังการครอบงำหรือหึงหวงเกินไป",finance:"กล้าลงทุน แต่ต้องมีแผนรองรับ อย่าพนันกับโชคเพียงอย่างเดียว",mind:"ไฟในใจของคุณบอกทิศทาง เชื่อสัญชาตญาณแต่ใช้เหตุผลประกอบ"}},
+  {name:"เถาะ",animal:"กระต่าย",emoji:"🐰",
+   mod:{health:"คนปีเถาะมีจิตใจอ่อนไหว ควรดูแลสุขภาพจิตและหลีกเลี่ยงความเครียด",work:"ทักษะการสื่อสารและความละเอียดอ่อนเป็นข้อได้เปรียบในการทำงาน",love:"คุณเป็นคนรักที่อ่อนโยนและเข้าใจ ความสัมพันธ์จะราบรื่นกว่าคนอื่น",finance:"ระวังการตัดสินใจทางการเงินโดยใช้อารมณ์ ควรปรึกษาผู้เชี่ยวชาญ",mind:"ความอ่อนโยนของคุณไม่ใช่จุดอ่อน มันคือปัญญาที่ลึกกว่าที่คนอื่นมี"}},
+  {name:"มะโรง",animal:"มังกร",emoji:"🐉",
+   mod:{health:"พลังชีวิตของคนปีมะโรงแข็งแกร่ง แต่ระวังการทำงานหนักเกินไปจนเสียสุขภาพ",work:"บุคลิกภาพที่โดดเด่นและความทะเยอทะยานจะนำคุณไปสู่ความสำเร็จ",love:"เสน่ห์ของคุณดึงดูดคนได้ง่าย แต่ความสัมพันธ์ต้องการความจริงใจ ไม่ใช่แค่เสน่ห์",finance:"โชคดีด้านการเงินในช่วงนี้ แต่อย่าหยิ่งผยองหรือใช้จ่ายฟุ่มเฟือย",mind:"วิสัยทัศน์ที่กว้างไกลของคุณมองเห็นสิ่งที่คนอื่นมองไม่เห็น เชื่อมั่นในตัวเอง"}},
+  {name:"มะเส็ง",animal:"งู",emoji:"🐍",
+   mod:{health:"คนปีมะเส็งควรดูแลระบบย่อยอาหารและหลีกเลี่ยงอาหารหนักๆ",work:"ความฉลาดหลักแหลมและการมองกลยุทธ์ระยะยาวเป็นจุดเด่น",love:"คุณรักลึกแต่ไม่แสดงออกง่าย คู่ครองอาจต้องการความมั่นใจจากคุณมากขึ้น",finance:"สัญชาตญาณทางการเงินแม่นมาก แต่ระวังความลับทางการเงินที่อาจสร้างปัญหา",mind:"ปัญญาที่ลึกซึ้งของคุณรู้คำตอบอยู่แล้ว แค่ต้องกล้าที่จะยอมรับมัน"}},
+  {name:"มะเมีย",animal:"ม้า",emoji:"🐴",
+   mod:{health:"คนปีมะเมียต้องการการเคลื่อนไหว การออกกำลังกายกลางแจ้งช่วยได้มาก",work:"ความกระตือรือร้นและพลังงานสูงของคุณสร้างแรงบันดาลใจให้คนรอบข้าง",love:"คุณรักอิสระ คู่ครองที่เหมาะต้องเข้าใจและให้พื้นที่กับคุณ",finance:"รายได้อาจไม่สม่ำเสมอ ควรวางแผนการเงินให้รัดกุมกว่านี้",mind:"ความต้องการอิสระของคุณไม่ใช่เรื่องผิด แต่ต้องหาสมดุลระหว่างอิสระและความรับผิดชอบ"}},
+  {name:"มะแม",animal:"แพะ",emoji:"🐐",
+   mod:{health:"คนปีมะแมควรดูแลสุขภาพจิต หาเวลาพักผ่อนและทำสิ่งที่ชอบ",work:"ความคิดสร้างสรรค์และศิลปะเป็นพรสวรรค์ ใช้มันในงานที่รัก",love:"หัวใจที่อ่อนโยนของคุณสร้างความสัมพันธ์ที่ลึกซึ้งและยั่งยืน",finance:"ระวังการให้ยืมเงินหรือช่วยเหลือทางการเงินที่มากเกินพอดี",mind:"ความอ่อนไหวของคุณรับรู้สิ่งที่คนอื่นมองข้าม ไว้วางใจความรู้สึกนั้น"}},
+  {name:"วอก",animal:"ลิง",emoji:"🐒",
+   mod:{health:"คนปีวอกควรระวังการนอนหลับไม่เพียงพอเพราะใช้สมองมาก",work:"ความฉลาดและความสามารถในการแก้ปัญหาทำให้คุณโดดเด่น",love:"ความสนุกสนานและไหวพริบดึงดูดคู่รัก แต่ต้องการความจริงจังด้วย",finance:"ไอเดียสร้างรายได้มักดี แต่ต้องอดทนกับกระบวนการ ไม่ใช่แค่ฝัน",mind:"สมองของคุณคิดได้เร็ว แต่ต้องระวังการคิดมากจนสับสน หยุดพักบ้าง"}},
+  {name:"ระกา",animal:"ไก่",emoji:"🐓",
+   mod:{health:"คนปีระกาควรดูแลระบบทางเดินหายใจและหลีกเลี่ยงมลพิษ",work:"ความละเอียดรอบคอบและตรงต่อเวลาทำให้น่าเชื่อถือมาก",love:"ความตรงไปตรงมาเป็นทั้งจุดแข็งและจุดอ่อน เรียนรู้ที่จะพูดด้วยความอ่อนโยน",finance:"การวางแผนการเงินอย่างมีระบบเป็นจุดแข็ง รายได้มักมั่นคง",mind:"ความคิดที่มีระเบียบช่วยแก้ปัญหาได้ดี แต่บางครั้งต้องปล่อยวางบ้าง"}},
+  {name:"จอ",animal:"หมา",emoji:"🐕",
+   mod:{health:"คนปีจอควรดูแลการนอนหลับและลดความเครียดจากการห่วงคนอื่น",work:"ความซื่อสัตย์และความน่าเชื่อถือทำให้คนไว้วางใจ เหมาะกับงานทีม",love:"คุณรักมั่นคงและซื่อสัตย์ที่สุด คนที่ได้คุณเป็นคู่ครองโชคดีมาก",finance:"ระมัดระวังเรื่องการเงินมาก แต่อย่าให้ความกังวลครอบงำจนใช้ชีวิตไม่ได้",mind:"ความห่วงใยคนอื่นของคุณสูงมาก แต่ต้องดูแลตัวเองด้วย"}},
+  {name:"กุน",animal:"หมู",emoji:"🐷",
+   mod:{health:"คนปีกุนต้องระวังการกินมากเกินไปและดูแลน้ำหนักตัว",work:"ความมีน้ำใจและความใจดีทำให้เป็นที่รักในที่ทำงาน",love:"หัวใจเปิดกว้างของคุณรักได้อย่างบริสุทธิ์ ระวังถูกฉวยประโยชน์",finance:"ความเอื้อเฟื้อเผื่อแผ่ดี แต่ต้องมีขอบเขต เงินของตัวเองต้องดูแลก่อน",mind:"ความสุขของคุณมาจากความสัมพันธ์ที่ดี เพิ่มเวลากับคนที่รักคุณ"}}
+];
+function getNaksat(y){return NAKSAT[(y-4+4800)%12]}
+
+// ── Major Arcana ─────────────────────────────────────
+const CARDS=[
+  {id:0,name:"The Fool",nameTH:"นักเดินทาง",emoji:"🃏",
+   up:{health:"ร่างกายพร้อมเริ่มต้นใหม่ พลังงานดี แต่ระวังความประมาทจนบาดเจ็บ",work:"โอกาสงานใหม่กำลังเปิด กล้าก้าวออกจาก comfort zone",love:"ความรักใหม่กำลังจะมา เปิดใจรับโดยไม่มีเงื่อนไข",finance:"โอกาสการลงทุนใหม่น่าสนใจ แต่ต้องศึกษาให้ดีก่อน",mind:"ความคิดสดใหม่กำลังผุดขึ้นมา ปล่อยให้มันไหลอย่างอิสระ"},
+   rev:{health:"ประมาทต่อสัญญาณเตือนของร่างกาย ควรตรวจสุขภาพและไม่เสี่ยงโดยไม่จำเป็น",work:"การตัดสินใจรีบร้อนอาจทำให้เสียโอกาส คิดให้รอบคอบก่อนลาออกหรือเปลี่ยนงาน",love:"กลัวการผูกมัดหรือความสัมพันธ์ขาดความจริงจัง ต้องคุยกันให้ชัดเจน",finance:"ระวังการใช้จ่ายสุรุ่ยสุร่ายหรือลงทุนโดยไม่มีแผน",mind:"ความคิดสับสนไม่มีทิศทาง หยุดพักและตั้งสติก่อนตัดสินใจ"}},
+  {id:1,name:"The Magician",nameTH:"จอมเวทย์",emoji:"🎩",
+   up:{health:"มีพลังงานและทรัพยากรครบถ้วนในการดูแลสุขภาพ ลงมือทำได้เลย",work:"ทักษะและโอกาสอยู่ในมือครบแล้ว ถึงเวลาแสดงความสามารถอย่างเต็มที่",love:"คุณมีเสน่ห์และพลังดึงดูด ความสัมพันธ์ที่ต้องการอยู่แค่เอื้อม",finance:"ทรัพยากรพร้อม ทักษะพร้อม ถึงเวลาสร้างรายได้อย่างจริงจัง",mind:"คุณมีคำตอบและพลังงานที่จะเปลี่ยนความคิดให้เป็นความจริง"},
+   rev:{health:"ใช้พลังงานสิ้นเปลืองกับสิ่งไม่เป็นประโยชน์ ควรปรับพฤติกรรมสุขภาพ",work:"ใช้ทักษะไม่เต็มที่หรือเอาแต่วางแผนโดยไม่ลงมือทำ",love:"มีการจัดการหรือควบคุมในความสัมพันธ์ ต้องสร้างความเท่าเทียม",finance:"ระวังการหลอกลวงหรือโอกาสทางการเงินที่ดูดีเกินจริง",mind:"ความคิดฟุ้งซ่านหรือหลอกตัวเอง ต้องการความซื่อสัตย์กับตัวเอง"}},
+  {id:2,name:"The High Priestess",nameTH:"นักบวชหญิง",emoji:"🌙",
+   up:{health:"ร่างกายส่งสัญญาณบอกบางอย่าง รับฟังสัญชาตญาณและไม่เพิกเฉย",work:"ไว้วางใจสัญชาตญาณในการตัดสินใจ บางอย่างยังไม่ได้เวลาเปิดเผย",love:"ความสัมพันธ์มีความลึกลับที่ยังไม่ถูกเปิดเผย ต้องใช้ความอดทน",finance:"มีข้อมูลสำคัญที่ยังซ่อนอยู่ รอให้ชัดเจนก่อนตัดสินใจ",mind:"คำตอบอยู่ลึกภายในตัวคุณ ใช้เวลาสงบใจและรับฟังเสียงภายใน"},
+   rev:{health:"เพิกเฉยต่อสัญญาณเตือนของร่างกาย อย่ายืนยันว่าตัวเองโอเคโดยไม่ตรวจ",work:"ขาดข้อมูลสำคัญในการตัดสินใจ อย่าด่วนสรุป",love:"ความลับในความสัมพันธ์กำลังสร้างความเสียหาย ต้องพูดคุยอย่างตรงไปตรงมา",finance:"ขาดความรู้หรือข้อมูลสำคัญ ระวังการถูกปิดบัง",mind:"กำลังหลีกเลี่ยงความจริงที่ตัวเองรู้ดีอยู่แล้ว ถึงเวลายอมรับ"}},
+  {id:3,name:"The Empress",nameTH:"จักรพรรดินี",emoji:"🌸",
+   up:{health:"สุขภาพแข็งแรง อุดมสมบูรณ์ เป็นช่วงดีสำหรับการดูแลร่างกายและจิตใจ",work:"ความสร้างสรรค์และการเจริญเติบโตในงาน ผลงานจะเป็นที่ยอมรับ",love:"ความรักอบอุ่นและอุดมสมบูรณ์ ความสัมพันธ์เติบโตและมั่นคง",finance:"รายได้เติบโต ลงทุนในสิ่งที่ให้ผลระยะยาว เช่น อสังหาริมทรัพย์",mind:"ความคิดสร้างสรรค์กำลังบาน ปล่อยให้ความคิดเหล่านั้นเติบโต"},
+   rev:{health:"ละเลยตัวเองมากเกินไป ต้องดูแลตัวเองก่อนดูแลคนอื่น",work:"สร้างสรรค์ผลงานได้ไม่เต็มศักยภาพ ทบทวนว่ามีอะไรขัดขวาง",love:"ความสัมพันธ์ขาดการหล่อเลี้ยง ต้องใส่ใจและดูแลอย่างสม่ำเสมอ",finance:"รายจ่ายมากกว่ารายรับ ต้องควบคุมการใช้จ่ายและหาแหล่งรายได้เพิ่ม",mind:"รู้สึกอ่อนล้าและขาดแรงบันดาลใจ ต้องหาเวลาเติมพลังให้ตัวเอง"}},
+  {id:4,name:"The Emperor",nameTH:"จักรพรรดิ",emoji:"⚔️",
+   up:{health:"ระเบียบวินัยในการดูแลสุขภาพให้ผลดี ยึดมั่นกับแผนและกิจวัตร",work:"ความเป็นผู้นำและการจัดการดีเยี่ยม ถึงเวลาแสดงอำนาจและทิศทาง",love:"ความสัมพันธ์ต้องการโครงสร้างและความมั่นคง ต้องชัดเจนในบทบาท",finance:"ระเบียบวินัยทางการเงินให้ผล การวางแผนอย่างเป็นระบบจะประสบความสำเร็จ",mind:"ต้องการความชัดเจนและโครงสร้าง กำหนดขอบเขตและเป้าหมายให้ชัดเจน"},
+   rev:{health:"ขาดวินัยในการดูแลสุขภาพ หรือเข้มงวดเกินไปจนเครียด ต้องหาสมดุล",work:"ความเป็นเผด็จการหรือการขาดระเบียบวินัยสร้างปัญหา",love:"ความสัมพันธ์ไม่สมดุล อีกฝ่ายรู้สึกถูกครอบงำ ต้องปล่อยให้เท่าเทียม",finance:"ขาดวินัยทางการเงิน หรือมีการควบคุมที่ไม่มีประสิทธิภาพ",mind:"ต้องการการควบคุมทุกอย่าง ซึ่งสร้างความเครียด เรียนรู้ที่จะปล่อยวาง"}},
+  {id:5,name:"The Hierophant",nameTH:"พระสงฆ์",emoji:"⛪",
+   up:{health:"การแพทย์แผนโบราณหรือคำแนะนำจากผู้เชี่ยวชาญจะช่วยได้มาก",work:"ทำตามขั้นตอนและกฎระเบียบจะนำไปสู่ความก้าวหน้า ปรึกษาผู้มีประสบการณ์",love:"ความสัมพันธ์ที่ยั่งยืนมักมาจากรากฐานที่ดีและค่านิยมร่วมกัน",finance:"ทำตามคำแนะนำของผู้เชี่ยวชาญทางการเงิน อย่าหนีจากหลักการที่พิสูจน์แล้ว",mind:"ความรู้และประเพณีที่ถ่ายทอดมาให้คำตอบ ปรึกษาผู้ที่ผ่านประสบการณ์นี้มาก่อน"},
+   rev:{health:"ต้านทานคำแนะนำทางการแพทย์ หรือพึ่งพาการรักษาที่ไม่ผ่านการพิสูจน์",work:"กฎระเบียบที่เข้มงวดขัดขวางความก้าวหน้า หรือต้านทานระบบโดยไม่มีเหตุผล",love:"ความสัมพันธ์ถูกกดดันจากความคาดหวังภายนอกหรือครอบครัว",finance:"ไม่ปฏิบัติตามกฎระเบียบทางการเงิน อาจมีปัญหาทางกฎหมาย",mind:"กำลังตั้งคำถามกับระบบความเชื่อเดิม การเปลี่ยนแปลงนี้น่ากลัวแต่จำเป็น"}},
+  {id:6,name:"The Lovers",nameTH:"คู่รัก",emoji:"💑",
+   up:{health:"สุขภาพจิตดีขึ้นเพราะมีความสัมพันธ์ที่ดี การดูแลกันและกันส่งผลดี",work:"ต้องเลือกระหว่างสองทิศทางในอาชีพ เลือกสิ่งที่ตรงกับค่านิยมของตัวเอง",love:"ความรักลึกซึ้งกำลังมาหรือกำลังแน่นแฟ้นขึ้น เป็นช่วงทองของความสัมพันธ์",finance:"ต้องเลือกระหว่างสองทางเลือกทางการเงิน ปรึกษาคนที่ไว้ใจก่อนตัดสินใจ",mind:"กำลังเผชิญกับการเลือกสำคัญ เลือกด้วยหัวใจและค่านิยมของตัวเอง"},
+   rev:{health:"ความเครียดจากความสัมพันธ์ส่งผลต่อสุขภาพกาย ต้องแก้ปัญหาที่ต้นเหตุ",work:"ขัดแย้งกับเพื่อนร่วมงานหรือไม่สามารถตัดสินใจเลือกทิศทางได้",love:"ความสัมพันธ์มีปัญหาการสื่อสารหรือค่านิยมที่แตกต่างกันมาก",finance:"การตัดสินใจทางการเงินที่ไม่สอดคล้องกันในคู่รัก ต้องคุยให้ตรงกัน",mind:"กำลังลังเลระหว่างสองทางเลือก ความกลัวทำให้ตัดสินใจไม่ได้"}},
+  {id:7,name:"The Chariot",nameTH:"รถรบ",emoji:"🏇",
+   up:{health:"เจตจำนงแข็งแกร่ง ฟื้นตัวจากความเจ็บป่วยได้ดี มีวินัยในการออกกำลังกาย",work:"ความมุ่งมั่นและความแข็งแกร่งนำไปสู่ความสำเร็จ ชนะความท้าทาย",love:"ความมุ่งมั่นในความรักจะได้รับการตอบแทน ต้องการความพยายามอย่างต่อเนื่อง",finance:"ความพยายามอย่างหนักจะให้ผลตอบแทน อย่าหยุดก่อนถึงเป้าหมาย",mind:"เจตจำนงแน่วแน่พอที่จะเอาชนะอุปสรรคทุกอย่าง เชื่อมั่นในตัวเอง"},
+   rev:{health:"ขาดวินัยหรือแรงจูงใจในการดูแลสุขภาพ เริ่มต้นใหม่ทีละก้าวเล็กๆ",work:"ความก้าวร้าวหรือการขาดการควบคุมทิศทางสร้างปัญหาในงาน",love:"ต้องการควบคุมความสัมพันธ์มากเกินไป หรือมีแรงขัดแย้งภายใน",finance:"พลังงานกระจายไปในหลายทิศทางโดยไม่มีโฟกัส ผลลัพธ์ไม่ดี",mind:"ความขัดแย้งภายในทำให้ไปข้างหน้าไม่ได้ ต้องคืนดีกับตัวเอง"}},
+  {id:8,name:"Strength",nameTH:"พลังภายใน",emoji:"🦁",
+   up:{health:"มีพลังภายในที่จะเอาชนะความเจ็บป่วย ความอดทนและจิตใจเป็นกุญแจสำคัญ",work:"ความอดทนและความกรุณาต่อตัวเองและผู้อื่นจะนำไปสู่ความสำเร็จ",love:"ความรักที่แท้จริงต้องการความเข้มแข็งภายในและความกรุณา",finance:"ความอดทนและความสงบใจในสถานการณ์ทางการเงินที่ยากลำบากจะให้ผล",mind:"คุณมีพลังภายในมากกว่าที่รู้ ปัญหาที่กำลังเผชิญแก้ได้ด้วยความกรุณาต่อตัวเอง"},
+   rev:{health:"กำลังต่อสู้กับความกลัวหรือความเจ็บปวดที่กดเก็บ ต้องการการสนับสนุน",work:"สงสัยในความสามารถตัวเอง ความไม่มั่นใจกำลังขัดขวางศักยภาพ",love:"กำลังรู้สึกอ่อนแอในความสัมพันธ์ ต้องการความเข้มแข็งที่จะพูดความจริง",finance:"ความกลัวทำให้ตัดสินใจไม่ได้หรือตัดสินใจผิด สร้างความมั่นใจด้วยความรู้",mind:"ความกลัวและข้อสงสัยกำลังครอบงำ บางอย่างต้องเผชิญโดยตรง"}},
+  {id:9,name:"The Hermit",nameTH:"ฤาษี",emoji:"🕯️",
+   up:{health:"ร่างกายต้องการการพักผ่อนและความสงบ การใช้ชีวิตช้าลงจะช่วยได้มาก",work:"ถึงเวลาไตร่ตรองอย่างลึกซึ้ง การทำงานคนเดียวหรือการศึกษาเพิ่มเติมมีประโยชน์",love:"ต้องการเวลาคนเดียวเพื่อเข้าใจตัวเองก่อนจะเปิดใจรับความรัก",finance:"ความรอบคอบและการวิเคราะห์อย่างลึกซึ้งก่อนลงทุนจะให้ผลดี",mind:"คำตอบอยู่ในความเงียบสงบภายใน ใช้เวลาอยู่คนเดียวและไตร่ตรอง"},
+   rev:{health:"โดดเดี่ยวตัวเองมากเกินไปในขณะเจ็บป่วย ต้องการการสนับสนุนจากคนอื่น",work:"โดดเดี่ยวตัวเองจากทีมมากเกินไป หรือปฏิเสธคำแนะนำที่มีประโยชน์",love:"โดดเดี่ยวตัวเองจากความสัมพันธ์ด้วยความกลัว ถึงเวลาออกมาพบปะผู้คน",finance:"โดดเดี่ยวตัวเองจากที่ปรึกษาหรือโอกาสดีๆ เปิดรับคำแนะนำจากภายนอก",mind:"การโดดเดี่ยวที่มากเกินไปกลายเป็นความเหงาและซึมเศร้า ต้องการการเชื่อมต่อ"}},
+  {id:10,name:"Wheel of Fortune",nameTH:"วงล้อโชคชะตา",emoji:"🎡",
+   up:{health:"ช่วงเปลี่ยนผ่านทางสุขภาพในทิศทางที่ดีขึ้น โชคอยู่ข้างคุณในตอนนี้",work:"โชคและโอกาสกำลังหมุนมาหา ใช้โอกาสทองนี้ให้เต็มที่",love:"ชะตาชีวิตกำลังนำพาความรักมาหาคุณ เปิดใจรับสิ่งใหม่",finance:"วงล้อกำลังหมุนในทิศทางที่ดี โชคลาภทางการเงินใกล้เข้ามา",mind:"สิ่งที่รอคอยกำลังจะเปลี่ยน วงจรชีวิตกำลังจะเข้าสู่บทใหม่ที่ดีกว่า"},
+   rev:{health:"ช่วงเวลาที่โชคร้ายทางสุขภาพ ระวังและรักษาตัวอย่างระมัดระวัง",work:"วงล้อหมุนไปในทิศทางที่ไม่ดี ต้องปรับตัวและอดทนรอจังหวะ",love:"ความสัมพันธ์อาจเผชิญกับความยากลำบากชั่วคราว นี่ไม่ใช่จุดจบ",finance:"ช่วงเวลาที่ยากลำบากทางการเงิน ระวังการเสี่ยงและประหยัดไว้ก่อน",mind:"รู้สึกว่าชีวิตไม่อยู่ในการควบคุม จำไว้ว่าวงล้อหมุนเสมอ ช่วงดีจะกลับมา"}},
+  {id:11,name:"Justice",nameTH:"ความยุติธรรม",emoji:"⚖️",
+   up:{health:"ผลลัพธ์ทางสุขภาพที่ยุติธรรม สิ่งที่ดูแลตัวเองมาจะให้ผลตอบแทน",work:"ความเป็นธรรมจะได้รับการยอมรับ ผลงานจะได้รับการประเมินอย่างยุติธรรม",love:"ความสัมพันธ์ต้องการความสมดุลและความเป็นธรรม ตรวจสอบการให้และรับ",finance:"ผลลัพธ์ทางการเงินสมดุลกับความพยายาม ความซื่อสัตย์จะได้รับผลตอบแทน",mind:"ต้องการการตัดสินใจที่ชัดเจนและเป็นธรรม ใช้เหตุผลมากกว่าอารมณ์"},
+   rev:{health:"ปฏิเสธที่จะยอมรับความจริงเกี่ยวกับสุขภาพ การหลีกเลี่ยงทำให้แย่ลง",work:"ความไม่ยุติธรรมในที่ทำงาน หรือการถูกตัดสินอย่างไม่ถูกต้อง",love:"ความสัมพันธ์ไม่สมดุล มีฝ่ายที่ให้มากกว่ารับ ต้องพูดคุย",finance:"ผลลัพธ์ทางการเงินไม่สอดคล้องกับความพยายาม ทบทวนกลยุทธ์",mind:"กำลังตัดสินตัวเองหรือคนอื่นอย่างไม่ยุติธรรม ต้องการมุมมองที่สมดุล"}},
+  {id:12,name:"The Hanged Man",nameTH:"คนถูกแขวน",emoji:"🙃",
+   up:{health:"ต้องหยุดพักและให้เวลาร่างกายฟื้นฟู การยอมรับสถานการณ์ช่วยได้",work:"ถึงเวลาหยุดและมองมุมใหม่ การรอคอยอาจให้ผลดีกว่าการรีบเร่ง",love:"ต้องการมุมมองใหม่ในความสัมพันธ์ หยุดคิดแบบเดิมและลองมองต่างมุม",finance:"หยุดและประเมินสถานการณ์ใหม่ การรอก่อนลงทุนอาจเป็นทางเลือกที่ดี",mind:"ยอมแพ้ที่จะควบคุมทุกอย่าง การปล่อยวางจะเปิดมุมมองใหม่ให้"},
+   rev:{health:"ปฏิเสธที่จะพัก หรือติดอยู่กับพฤติกรรมสุขภาพที่ไม่ดีโดยไม่เปลี่ยนแปลง",work:"ติดอยู่ในที่เดิมโดยไม่เรียนรู้หรือเปลี่ยนแปลง ถึงเวลาลงมือทำ",love:"ความสัมพันธ์หยุดนิ่งและไม่พัฒนา ต้องหาทางออกจากรูปแบบเดิม",finance:"เสียเวลาและเงินกับสิ่งที่ไม่ได้ผล ถึงเวลาตัดสินใจเปลี่ยนแนวทาง",mind:"ยึดติดกับความเชื่อเดิมที่ขัดขวางความก้าวหน้า ถึงเวลาปล่อยวาง"}},
+  {id:13,name:"Death",nameTH:"การเปลี่ยนผ่าน",emoji:"🌑",
+   up:{health:"การสิ้นสุดของช่วงเวลาที่ยากและการเริ่มต้นใหม่ทางสุขภาพ เปลี่ยนนิสัยเก่า",work:"บทหนึ่งในอาชีพกำลังจะจบ บทใหม่ที่ดีกว่ากำลังจะเริ่ม อย่ากลัวการเปลี่ยน",love:"ความสัมพันธ์เก่ากำลังสิ้นสุดหรือเปลี่ยนแปลงอย่างสิ้นเชิง นี่คือการเริ่มใหม่",finance:"สิ้นสุดรูปแบบการเงินเก่า ต้องยอมรับการเปลี่ยนแปลงเพื่อก้าวไปข้างหน้า",mind:"บางอย่างในชีวิตต้องตาย เพื่อให้บางอย่างใหม่เติบโตได้ ยอมรับการเปลี่ยนแปลง"},
+   rev:{health:"ต้านทานการเปลี่ยนแปลงที่จำเป็นต่อสุขภาพ ยึดติดกับนิสัยที่ทำร้ายตัวเอง",work:"ปฏิเสธที่จะยอมรับการเปลี่ยนแปลงในงาน กลัวการสิ้นสุดทำให้ไม่เริ่มต้นใหม่ได้",love:"กำลังยืดความสัมพันธ์ที่ควรจะจบออกไป หรือกลัวการสูญเสียมากเกินไป",finance:"ยึดติดกับกลยุทธ์ทางการเงินที่ไม่ได้ผลอีกต่อไป ต้องยอมตัดขาดทุน",mind:"กลัวการเปลี่ยนแปลงและการสูญเสีย แต่สิ่งที่ยึดไว้กำลังดึงคุณลงอยู่"}},
+  {id:14,name:"Temperance",nameTH:"ความสมดุล",emoji:"🌊",
+   up:{health:"สมดุลระหว่างร่างกายและจิตใจดี การรักษาสุขภาพแบบองค์รวมจะได้ผลดี",work:"ความอดทนและการสร้างสมดุลในงานจะนำไปสู่ผลลัพธ์ที่ยั่งยืน",love:"ความสัมพันธ์ที่สมดุลและกลมกลืน ทั้งสองฝ่ายเติมเต็มซึ่งกันและกัน",finance:"การจัดการการเงินอย่างสมดุล ไม่สุดโต่งทั้งประหยัดหรือฟุ่มเฟือย",mind:"หาสมดุลระหว่างอารมณ์และเหตุผล บูรณาการมุมมองที่แตกต่างเข้าด้วยกัน"},
+   rev:{health:"ความสุดโต่งในพฤติกรรมสุขภาพ เช่น กินมากเกินหรืออดอาหาร ต้องหาสมดุล",work:"ขาดความอดทนและรีบร้อนเกินไป หรือมีความขัดแย้งในทีมที่ยังไม่แก้",love:"ความสัมพันธ์ขาดสมดุล มีความขัดแย้งที่ยังคงค้างอยู่",finance:"ใช้จ่ายสุดโต่ง ไม่สมดุลระหว่างการออมและการใช้ ต้องปรับพฤติกรรม",mind:"ขาดสมดุลในชีวิต ด้านใดด้านหนึ่งถูกละเลยมากเกินไป ต้องจัดสรรใหม่"}},
+  {id:15,name:"The Devil",nameTH:"ซาตาน",emoji:"⛓️",
+   up:{health:"มีพฤติกรรมเสพติดหรือนิสัยที่ทำลายสุขภาพ ถึงเวลาตัดสายโซ่เหล่านั้น",work:"รู้สึกติดกับดักในงาน ความกลัวความล้มเหลวขัดขวางการเติบโต",love:"ความสัมพันธ์ที่ติดกับดัก ขึ้นอยู่กันด้วยความกลัวมากกว่าความรัก",finance:"ติดอยู่กับวัฏจักรหนี้หรือพฤติกรรมการเงินที่ทำลายตัวเอง",mind:"ความคิดที่เป็นพิษกำลังจองจำคุณ ความกลัวและความโลภครอบงำการตัดสินใจ"},
+   rev:{health:"กำลังปลดแอกตัวเองจากนิสัยที่ทำลายสุขภาพ ความก้าวหน้าในการเลิกพฤติกรรมเสี่ยง",work:"กำลังออกจากสถานการณ์งานที่ไม่ดี หรือเอาชนะความกลัวที่ขัดขวางการเติบโต",love:"กำลังปลดปล่อยตัวเองจากความสัมพันธ์ที่ไม่ดี หรือรูปแบบความสัมพันธ์ที่เสพติด",finance:"กำลังออกจากวัฏจักรหนี้ ความก้าวหน้าในการจัดการการเงินที่ดีขึ้น",mind:"กำลังตระหนักถึงสายโซ่ที่จองจำตัวเองอยู่ และมีความกล้าที่จะตัดมัน"}},
+  {id:16,name:"The Tower",nameTH:"หอคอยพังทลาย",emoji:"⚡",
+   up:{health:"วิกฤตสุขภาพกะทันหัน แต่นี่คือสัญญาณให้เปลี่ยนแปลงอย่างรุนแรง",work:"การเปลี่ยนแปลงกะทันหันในงาน เช่น ถูกเลิกจ้าง นำไปสู่โอกาสที่ดีกว่า",love:"ความสัมพันธ์กำลังพังทลายลง แต่อาจเปิดทางให้สิ่งที่แท้จริงกว่า",finance:"การสูญเสียทางการเงินกะทันหัน ใช้เป็นโอกาสสร้างฐานะใหม่บนรากฐานที่ดีกว่า",mind:"ความเชื่อเก่าๆ กำลังพังทลาย นี่เป็นโอกาสสร้างมุมมองใหม่ที่แท้จริงกว่า"},
+   rev:{health:"หลีกเลี่ยงวิกฤตสุขภาพที่ควรจะเป็นการเตือน หรือกลัวการเปลี่ยนแปลงที่จำเป็น",work:"ความวุ่นวายในงานที่ยืดเยื้อ หรือกลัวความเปลี่ยนแปลงจนไม่ยอมปล่อยสิ่งที่เป็นพิษ",love:"หลีกเลี่ยงการเผชิญหน้ากับปัญหาในความสัมพันธ์ที่สะสมอยู่",finance:"ปฏิเสธที่จะยอมรับการสูญเสียหรือปัญหาทางการเงินที่กำลังเกิดขึ้น",mind:"ต้านทานการเปลี่ยนแปลงที่จำเป็น กลัวการทำลายเพื่อสร้างใหม่"}},
+  {id:17,name:"The Star",nameTH:"ดาวแห่งความหวัง",emoji:"⭐",
+   up:{health:"ความหวังและการฟื้นตัวหลังจากความเจ็บป่วย สุขภาพจะดีขึ้นอย่างต่อเนื่อง",work:"แรงบันดาลใจและความหวังใหม่ในอาชีพ ความฝันกำลังจะเป็นจริง",love:"ความรักที่บริสุทธิ์และงดงาม มีความหวังและอนาคตที่สดใส",finance:"หลังจากผ่านช่วงยากลำบาก สถานะการเงินจะค่อยๆ ดีขึ้น มีความหวัง",mind:"ความหวังและแรงบันดาลใจกำลังกลับมา ช่วงเวลาแห่งการเยียวยาและความชัดเจน"},
+   rev:{health:"สูญเสียความหวังหรือแรงจูงใจในการดูแลสุขภาพ ต้องการแรงสนับสนุน",work:"ความผิดหวังและสูญเสียแรงบันดาลใจในงาน ทบทวนว่าอะไรทำให้รู้สึกมีความหมาย",love:"ความผิดหวังในความรัก สูญเสียความหวังที่จะพบความรักที่ต้องการ",finance:"ความหวังที่ไม่สมเหตุสมผลทางการเงิน ต้องการแผนที่ปฏิบัติได้จริง",mind:"ความผิดหวังและการสูญเสียความหวัง แต่จำไว้ว่าดาวยังคงส่องแสงเสมอ"}},
+  {id:18,name:"The Moon",nameTH:"พระจันทร์",emoji:"🌕",
+   up:{health:"ความวิตกกังวลและความกลัวส่งผลต่อสุขภาพ ควรดูแลสุขภาพจิตเป็นพิเศษ",work:"ความสับสนและความไม่แน่ใจในเส้นทางอาชีพ ต้องใช้สัญชาตญาณนำทาง",love:"ความสัมพันธ์มีความลึกลับหรือสิ่งที่ยังไม่ถูกเปิดเผย ต้องระวังการหลอกลวง",finance:"ความไม่แน่นอนและการหลอกลวงทางการเงิน ระวังข้อมูลที่ไม่ชัดเจน",mind:"จิตใต้สำนึกกำลังส่งสัญญาณสำคัญผ่านความฝันหรือสัญชาตญาณ"},
+   rev:{health:"ความกลัวและวิตกกังวลที่ซ่อนอยู่กำลังถูกเปิดเผย เริ่มเผชิญหน้ากับมัน",work:"ความสับสนกำลังคลี่คลาย เริ่มเห็นทิศทางที่ชัดเจนขึ้น",love:"ความจริงในความสัมพันธ์กำลังถูกเปิดเผย ไม่ว่าจะดีหรือไม่ดี",finance:"ความไม่แน่นอนทางการเงินกำลังคลี่คลาย สามารถตัดสินใจได้ชัดเจนขึ้น",mind:"ความกลัวในจิตใต้สำนึกกำลังถูกนำมาสู่แสงสว่าง เผชิญหน้าเพื่อปลดปล่อย"}},
+  {id:19,name:"The Sun",nameTH:"พระอาทิตย์",emoji:"☀️",
+   up:{health:"สุขภาพยอดเยี่ยม พลังงานสูง ร่างกายและจิตใจสดชื่น",work:"ความสำเร็จและการยอมรับในงาน ทุกอย่างดำเนินไปด้วยดี",love:"ความรักที่สดใสและมีความสุข ความสัมพันธ์เต็มไปด้วยความอบอุ่น",finance:"ความเจริญรุ่งเรืองทางการเงิน รายได้ดี โชคอยู่ข้างคุณ",mind:"ความชัดเจนและความสุข ความสำเร็จและความสมบูรณ์ ชีวิตกำลังดีงาม"},
+   rev:{health:"พลังงานตกต่ำชั่วคราว ต้องการการพักผ่อนและการดูแลตัวเองมากขึ้น",work:"ขาดความมั่นใจหรือผิดหวังกับความสำเร็จ ทบทวนสิ่งดีๆ ที่คุณมี",love:"ความสุขในความสัมพันธ์ลดลงชั่วคราว ต้องลงทุนพลังงานเพิ่มเติม",finance:"ความสำเร็จทางการเงินชะลอตัวชั่วคราว อย่าท้อ โชคจะกลับมา",mind:"ความมองโลกในแง่ร้ายชั่วคราว จำไว้ว่าพระอาทิตย์ยังส่องแสงอยู่แม้มีเมฆ"}},
+  {id:20,name:"Judgement",nameTH:"การพิพากษา",emoji:"🎺",
+   up:{health:"การตื่นตัวทางสุขภาพ ถึงเวลาลุกขึ้นและเปลี่ยนแปลงอย่างจริงจัง",work:"การเรียกร้องให้ตอบรับโอกาสสำคัญในอาชีพ อย่าพลาดช่วงเวลานี้",love:"ความสัมพันธ์ถึงจุดเปลี่ยนสำคัญ ตัดสินใจด้วยหัวใจและความซื่อสัตย์",finance:"ถึงเวลาประเมินและตัดสินใจทางการเงินอย่างสำคัญ โอกาสที่สองกำลังมา",mind:"การตื่นตัวทางจิตวิญญาณ ถึงเวลาปล่อยวางอดีตและตอบรับชีวิตใหม่"},
+   rev:{health:"ปฏิเสธที่จะรับฟังเสียงเตือนเรื่องสุขภาพ หรือกลัวการเผชิญหน้ากับความจริง",work:"พลาดโอกาสสำคัญเพราะลังเลหรือกลัว หรือตัดสินตัวเองอย่างรุนแรง",love:"กลัวที่จะตัดสินใจในความสัมพันธ์ หรือตัดสินคู่รักอย่างรุนแรงเกินไป",finance:"ผัดวันประกันพรุ่งกับการตัดสินใจทางการเงินที่สำคัญ โอกาสอาจหายไป",mind:"ยังไม่พร้อมที่จะปล่อยวางอดีต ความกลัวการเปลี่ยนแปลงขัดขวางการเติบโต"}},
+  {id:21,name:"The World",nameTH:"โลกแห่งความสำเร็จ",emoji:"🌍",
+   up:{health:"สุขภาพสมบูรณ์แบบ บรรลุสมดุลระหว่างกายและใจอย่างแท้จริง",work:"ความสำเร็จสูงสุดในอาชีพ บรรลุเป้าหมายสำคัญ ถึงเวลาฉลอง",love:"ความสัมพันธ์สมบูรณ์แบบและสมบูรณ์ ความรักที่บรรลุถึงจุดสูงสุด",finance:"ความสำเร็จทางการเงินและความมั่งคั่ง บรรลุเป้าหมายที่ตั้งไว้",mind:"การบรรลุถึงความสมบูรณ์ ความสำเร็จที่แท้จริง จบบทหนึ่งและพร้อมเริ่มบทใหม่"},
+   rev:{health:"เกือบจะบรรลุเป้าหมายสุขภาพแล้ว แต่มีสิ่งเล็กน้อยที่ยังค้างอยู่",work:"ใกล้จะสำเร็จแต่ยังขาดบางอย่าง ทบทวนว่าอะไรที่ยังขาดหายไป",love:"ความสัมพันธ์ใกล้จะถึงจุดสมบูรณ์แต่ยังมีบางอย่างที่ต้องแก้ไข",finance:"ใกล้จะบรรลุเป้าหมายทางการเงินแต่ยังขาดก้าวสุดท้าย อย่าหยุด",mind:"ยังไม่ปิดฉากบทเก่า ทำสิ่งที่ค้างคาให้สำเร็จก่อนเริ่มบทใหม่"}}
+];
+
+// ── State ────────────────────────────────────────────
+let S={birth:null,age:null,nak:null,cat:null,drawn:[],flipped:0};
+
+// ── Birth date ─────────────────────────────────────
+// ── Populate dropdowns ──────────────────────────
+(function(){
+  const thMonths=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
+                  'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const dSel=document.getElementById('bDay');
+  const mSel=document.getElementById('bMonth');
+  const ySel=document.getElementById('bYear');
+  for(let d=1;d<=31;d++){
+    const o=document.createElement('option');o.value=d;o.textContent=d;dSel.appendChild(o);
+  }
+  thMonths.forEach((m,i)=>{
+    const o=document.createElement('option');o.value=i+1;o.textContent=m;mSel.appendChild(o);
+  });
+  // พ.ศ. 2476–2563 (CE 1933–2020)
+  for(let y=2563;y>=2476;y--){
+    const o=document.createElement('option');o.value=y;o.textContent=y;ySel.appendChild(o);
+  }
+})();
+
+function updateBirth(){
+  const d=+document.getElementById('bDay').value;
+  const m=+document.getElementById('bMonth').value;
+  const yBE=+document.getElementById('bYear').value;
+  if(!d||!m||!yBE) return;
+  const yCE=yBE-543;
+  const b=new Date(yCE,m-1,d);
+  const now=new Date('2026-05-27');
+  let age=now.getFullYear()-b.getFullYear();
+  if(now.getMonth()<b.getMonth()||(now.getMonth()===b.getMonth()&&now.getDate()<b.getDate())) age--;
+  const nak=getNaksat(yCE);
+  S.birth=b;S.age=age;S.nak=nak;
+  document.getElementById('ageVal').textContent=age+' ปี';
+  document.getElementById('nakVal').textContent='ปี'+nak.name;
+  document.getElementById('nakEmoji').textContent=nak.emoji+' '+nak.animal;
+  document.getElementById('infoChips').style.display='flex';
+}
+
+function goStep2(){
+  if(!S.birth){alert('กรุณากรอกวันเกิดก่อนนะคะ');return;}
+  showStep(2);
+}
+
+// ── Category ──────────────────────────────────────
+function selectCat(cat,el){
+  document.querySelectorAll('.cat-item').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+  S.cat=cat;
+  document.getElementById('catNextBtn').style.display='block';
+}
+
+function goStep3(){
+  if(!S.cat) return;
+  const sh=[...CARDS].sort(()=>Math.random()-.5);
+  S.drawn=sh.slice(0,3).map(c=>({card:c,rev:Math.random()<.4}));
+  S.flipped=0;
+  document.getElementById('flipCount').textContent='0';
+  S.drawn.forEach((d,i)=>{
+    const tf=document.getElementById('tf'+i);
+    tf.className='t-face t-front'+(d.rev?' rev':'');
+    tf.innerHTML=`<span class="t-emoji">${d.card.emoji}</span>
+      <div class="t-name">${d.card.name}</div>
+      <div class="t-nameth">${d.card.nameTH}</div>
+      <div class="t-orient ${d.rev?'rv':'up'}">${d.rev?'↓ กลับหัว':'↑ ตรง'}</div>`;
+    document.getElementById('tc'+i).classList.remove('flipped');
+  });
+  document.getElementById('readBtn').style.display='none';
+  showStep(3);
+}
+
+function flipCard(i){
+  const el=document.getElementById('tc'+i);
+  if(el.classList.contains('flipped')) return;
+  el.classList.add('flipped');
+  S.flipped++;
+  document.getElementById('flipCount').textContent=S.flipped;
+  if(S.flipped===3) setTimeout(()=>document.getElementById('readBtn').style.display='block',500);
+}
+
+// ── Reading ───────────────────────────────────────
+const CAT_ICONS={health:'💚',work:'💼',love:'💕',finance:'💰',mind:'🔮'};
+const CAT_TH={health:'สุขภาพ',work:'การงาน',love:'ความรัก',finance:'การเงิน',mind:'เรื่องในใจ'};
+const POS=[
+  {short:'อดีต',full:'อดีต — รากเหง้าของสถานการณ์'},
+  {short:'ปัจจุบัน',full:'ปัจจุบัน — สิ่งที่กำลังเผชิญ'},
+  {short:'อนาคต',full:'อนาคต — ทิศทางที่กำลังจะมา'}
+];
+
+function goStep4(){
+  const cat=S.cat,nak=S.nak;
+  let html=`<div class="reading-intro">
+    <div class="cat-badge">${CAT_ICONS[cat]} ${CAT_TH[cat]}</div>
+    <div class="user-info">${nak.emoji} ปี${nak.name} (${nak.animal}) · อายุ ${S.age} ปี</div>
+  </div>`;
+
+  S.drawn.forEach((d,i)=>{
+    const txt=(d.rev?d.card.rev:d.card.up)[cat];
+    const oCls=d.rev?'rv':'up';
+    const oTxt=d.rev?'↓ กลับหัว':'↑ ตรง';
+    html+=`<div class="reading-card">
+      <div class="reading-header">
+        <span class="r-pos">${POS[i].short}</span>
+        <span class="r-emoji">${d.card.emoji}</span>
+        <span class="r-name">${d.card.nameTH}</span>
+        <span class="r-orient-tag ${oCls}">${oTxt}</span>
+      </div>
+      <div class="reading-body">
+        <div class="r-pos-full">${POS[i].full}</div>
+        <div class="r-text">${txt}</div>
+        <div class="zod-block">
+          <p><strong>${nak.emoji} อิทธิพลปี${nak.name}:</strong> ${nak.mod[cat]}</p>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('readingOut').innerHTML=html;
+  showStep(4);
+}
+
+// ── Nav ──────────────────────────────────────────
+function continueReading(){
+  S.cat=null;
+  document.querySelectorAll('.cat-item').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('catNextBtn').style.display='none';
+  showStep(2);
+}
+function restartAll(){
+  S={birth:null,age:null,nak:null,cat:null,drawn:[],flipped:0};
+  document.getElementById('bDay').value='';
+  document.getElementById('bMonth').value='';
+  document.getElementById('bYear').value='';
+  document.getElementById('infoChips').style.display='none';
+  showStep(1);
+}
+
+function showStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  // dots
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('d'+i);
+    const si=i+1;
+    d.classList.remove('active','done');
+    if(si===n) d.classList.add('active');
+    else if(si<n) d.classList.add('done');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
